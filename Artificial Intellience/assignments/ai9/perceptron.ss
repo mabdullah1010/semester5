@@ -58,3 +58,10 @@
         '()
         (cons (- (random 11) 5) (get-threshold-weights (- num 1)))))) 
 
+
+
+(do-learning-random training-or 1000 2)
+(perceptron '(0 0))  ;; -> ~0.05 to 0.12 (close to 0)
+(perceptron '(0 1))  ;; -> ~0.92 to 0.95 (close to 1)
+(perceptron '(1 0))  ;; -> ~0.92 to 0.95 (close to 1)
+(perceptron '(1 1))  ;; -> ~0.999       (close to 1)
