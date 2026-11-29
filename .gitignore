@@ -9,6 +9,15 @@ AGENTS.md
 *.md
 !Statistical\ Consulting/project/binance_mm_project_brief.md
 
+
+/Machine\ Learning/IEMOCAP_full_release/Session1/
+/Machine\ Learning/IEMOCAP_full_release/Session2/
+/Machine\ Learning/IEMOCAP_full_release/Session3/
+/Machine\ Learning/IEMOCAP_full_release/Session4/
+/Machine\ Learning/IEMOCAP_full_release/Session5/
+
+
+
 # OS
 .DS_Store
 Thumbs.db

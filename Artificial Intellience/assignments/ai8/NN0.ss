@@ -1,7 +1,7 @@
 :: Muhammad Abdullah
 ;; AI COM 316
 ;; November 18th 2026
-;; NN0.ss
+;; NN0.ss and part3
 
 ;; uncomment the desired function
 
