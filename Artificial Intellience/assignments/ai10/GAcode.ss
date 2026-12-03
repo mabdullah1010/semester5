@@ -215,3 +215,37 @@
 
 
 
+; ******** run tests ***
+
+(define GAget-best
+  (lambda (pop)
+    (GAget-best2 (cdr pop) (car pop) (GAevaluate-ind (car pop)))))
+
+(define GAget-best2
+  (lambda (pop best-ind best-fit)
+    (if (null? pop)
+      best-ind
+    ;else
+      (let ((cur-fit (GAevaluate-ind (car pop))))
+        (if (> cur-fit best-fit)
+          (GAget-best2 (cdr pop) (car pop) cur-fit)
+        ;else
+          (GAget-best2 (cdr pop) best-ind best-fit))))))
+
+(define GArun-test
+  (lambda (label eval-fn num-gens)
+    (set! GAevaluate-ind eval-fn)
+    (let* ((start-pop (make-pop))
+           (start-best (GAget-best start-pop))
+           (end-pop (GAtrain start-pop num-gens))
+           (end-best (GAget-best end-pop)))
+      (display "=== ") (display label) (newline)
+      (display "  Start best: ") (display start-best)
+      (display " | fitness = ") (display (GAevaluate-ind start-best)) (newline)
+      (display "  End   best: ") (display end-best)
+      (display " | fitness = ") (display (GAevaluate-ind end-best)) (newline)
+      (newline))))
+
+(GArun-test "Test 1: All integers as large as possible" GAevaluate-largest 250)
+(GArun-test "Test 2: All integers divisible by 10 (mod 10 = 0)" GAevaluate-div10 250)
+(GArun-test "Test 3: Match int-target-list" GAevaluate-target 400)

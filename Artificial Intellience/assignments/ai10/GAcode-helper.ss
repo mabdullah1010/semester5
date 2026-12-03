@@ -2,38 +2,40 @@
 ; Evaluates and returns the fitness of the input individual.  
 ; Returns the fitness of the ind
 
-(define GAevaluate-ind 
-  (lambda (ind)
+(define int-target-list '(10 25 42 7 99 150 200 64))
 
-
-(define int-target-list '(10 25 42 7 99))
-
-;; 1. Learn to have all integers as large as possible
+; 1. Learn to have all integers as large as possible (8-bit max is 255)
 (define GAevaluate-largest
   (lambda (ind)
-    (apply + ind)))
+    (let ((s (apply + ind)))
+      (* s s s))))
 
-;; 2. Learn to have all integers equally divisible by 10 (mod 10 = 0)
+; 2. Learn to have all integers equally divisible by 10 (mod 10 = 0)
 (define GAevaluate-div10
   (lambda (ind)
     (apply +
       (map (lambda (x)
              (let ((r (modulo x 10)))
-               (- 10 (min r (- 10 r)))))
+               (if (= r 0)
+                 25
+               ;else
+                 (- 10 (min r (- 10 r))))))
            ind))))
 
-;; 3. Learn any specified set of integers in int-target-list
+; Helper for Test 3: sum of absolute differences from int-target-list
+(define GAtarget-error
+  (lambda (ind targets)
+    (if (or (null? ind) (null? targets))
+      0
+    ;else
+      (+ (abs (- (car ind) (car targets)))
+         (GAtarget-error (cdr ind) (cdr targets))))))
+
+; 3. Learn any set of integers specified in int-target-list
 (define GAevaluate-target
   (lambda (ind)
-    (let ((total-error
-           (apply +
-             (map (lambda (x target) (abs (- x target)))
-                  ind
-                  int-target-list))))
-      (/ 1000.0 (+ 1 total-error)))))
+    (let ((denom (+ 1 (GAtarget-error ind int-target-list))))
+      (/ 10000.0 (* denom denom)))))
 
-;; Active evaluation function used by the GA (change this line to switch tests)
+; Default active evaluation function
 (define GAevaluate-ind GAevaluate-largest)
-; (define GAevaluate-ind GAevaluate-div10)
-; (define GAevaluate-ind GAevaluate-target)
-       
