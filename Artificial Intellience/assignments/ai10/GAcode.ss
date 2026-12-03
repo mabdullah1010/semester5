@@ -1,3 +1,7 @@
+; AI 10
+; Muhammad Abdullah
+; December 3rd 2026
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; GAcode ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ; G.B. Parker
 ; 4 Dec 2017
@@ -256,6 +260,6 @@
       (display " fitness =") (display (GAevaluate-ind end-best)) (newline)
       (newline))))
 
-(GArun-test "Test 1: all integers as large as possible" GAevaluate-largest 500)
-(GArun-test "Test 2: All integers divisible by 10 (mod 10 = 0)" GAevaluate-div10 500)
-(GArun-test "Test 3: Match int-target-list" GAevaluate-target 500)
+(GArun-test "(T 1) all integers as large as possible" GAevaluate-largest 500)
+(GArun-test "(T 2) all integers divisible by 10 (mod 10 = 0)" GAevaluate-div10 500)
+(GArun-test "(T 3) match int-target-list" GAevaluate-target 500)

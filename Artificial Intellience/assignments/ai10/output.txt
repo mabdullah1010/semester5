@@ -1,0 +1,13 @@
+(T 1) all integers as large as possible
+ start best:(227 221 250 201 150 165 208 96) fitness =5309909096976
+ end   best:(251 251 248 255 252 249 253 249) fitness =16257540100096
+
+(T 2) all integers divisible by 10 (mod 10 = 0)
+ start best:(190 240 79 18 21 252 140 133) fitness =191
+ end   best:(250 210 90 200 60 130 50 240) fitness =400
+
+(T 3) match int-target-list
+ start best:(27 200 83 5 112 188 195 179) fitness =0.060368610737161106
+ end   best:(12 25 39 8 100 151 200 64) fitness =123.45679012345678
+
+
