@@ -1,5 +1,5 @@
-iemocap_root: /home/abdullah/Connecticut College/github/semester5/Machine Learning/IEMOCAP_full_release   # read-only
-project_root: /home/abdullah/Connecticut College/github/semester5/Machine Learning/IEMOCAP_full_release
+iemocap_root: /path/to/IEMOCAP_full_release   # folder with Session1..Session5 (read-only)
+project_root: .
 seed: 1337
 seeds: [1337, 2024, 7]
 

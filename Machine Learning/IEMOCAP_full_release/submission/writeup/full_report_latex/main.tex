@@ -7,6 +7,7 @@
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{array}
+\usepackage{calc}
 \usepackage{float}
 \usepackage{amsmath}
 \usepackage[hidelinks]{hyperref}
@@ -20,13 +21,14 @@
 \providecommand{\pandocbounded}[1]{#1}
 \setkeys{Gin}{width=\linewidth,height=0.38\textheight,keepaspectratio}
 \title{The Cost of Interpretability in Speech Emotion Recognition on IEMOCAP}
-\author{Initial full-length report (to be trimmed)}
-\date{\today}
+\author{Muhammad Abdullah\\ Connecticut College\\ COM 307 Machine Learning/Data Mining\\ Final Project}
+\date{December 2026}
 \begin{document}
 \maketitle
 \tableofcontents
 \clearpage
-\section{Summary}\label{summary}
+\section*{Summary}\label{summary}
+\addcontentsline{toc}{section}{Summary}
 
 We ask how much UAR (unweighted average recall) is lost when an interpretable model replaces a black box for 4-class emotion recognition (neutral, happy+excited, sad, angry) on IEMOCAP, using leave-one-session-out evaluation on 3,958 utterances after removing partner-overlap. With named eGeMAPS features the best black box reaches UAR 0.564 and the best budgeted interpretable model 0.500 (gap +0.064 {[}+0.049, +0.079{]}). With WavLM features the black box reaches 0.679, but a simple model (at most 20 features) on those unreadable features does not benefit (gap +0.207 {[}+0.189, +0.224{]}). A dense linear model on WavLM (no budget) gets 0.668, so the cost is set mostly by the complexity budget, not by linearity. Training on rater-vote distributions (soft labels) does not shrink the gap consistently.
 
@@ -50,6 +52,32 @@ H1 & Supported & Delta\_model = +0.064 {[}+0.049, +0.079{]} on eGeMAPS and +0.20
 H2 & Not supported as stated; the two factors interact & Switching to WavLM does not help the budgeted L1-LR (-0.000 {[}-0.018, +0.016{]}) or the tree (-0.020 {[}-0.039, -0.000{]}) but helps the dense MLP (+0.115 {[}+0.099, +0.130{]}). Feature share of the total gap is 64\% if the model changes first and negative if the features change first. \\
 H3 & Not supported & Gap shrinkage (hard minus soft) on all test utterances: eGeMAPS +0.016 {[}+0.003, +0.028{]} (selection-free +0.007 {[}-0.002, +0.017{]}), WavLM -0.019 {[}-0.033, -0.003{]} (selection-free -0.010 {[}-0.019, -0.001{]}); the sign depends on the feature set. \\
 H4 & Supported in direction: the gap is larger, not smaller, on high-agreement utterances & Delta(high-agreement) minus Delta(all) is positive in all 4 selection-free comparisons (CI excludes 0 in 3 of 4) and in 1 of 4 selected-model comparisons. \\
+\end{longtable}
+
+
+\section*{Project overview and assignment requirements}
+\addcontentsline{toc}{section}{Project overview and assignment requirements}
+
+\textbf{Data source and why it was chosen.} The data is the IEMOCAP corpus (Busso et al., 2008, USC SAIL lab, \url{https://sail.usc.edu/iemocap/}): about 12 hours of acted two-person English conversations from 10 actors in 5 sessions, cut into 10,039 utterances that were each rated for emotion by three outside raters. It is hard to access (a licensed download, 38 GB, with labels spread over several file formats and overlapping speech between the two speakers), and it is a standard benchmark for speech emotion recognition. Emotion recognition from voice matters for human-computer interaction, call centres and health applications, where a prediction is only useful if people can trust it, so the question of what accuracy is given up for a model a person can read is a practical one. The raters often disagree, which also lets the project study label noise.
+
+\textbf{Strategy.} The project measures the \emph{cost of interpretability}. Four emotions are predicted (neutral, happy+excited, sad, angry). The same task is solved with readable models (L1 logistic regression limited to 20 features, decision tree limited to 16 leaves) and with black boxes (gradient boosting, random forest, neural network), each on two kinds of features: 88 named acoustic features (eGeMAPS) and learned WavLM speech embeddings. The difference in unweighted average recall (UAR) is the cost. A fixed complexity budget was set before any test result was seen, and every model is tuned only on held-out training data.
+
+\begin{longtable}[]{@{}p{0.27\linewidth}p{0.67\linewidth}@{}}
+\toprule\noalign{}
+Requirement & Where it is met \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Working machine learning implementation & Six algorithms in \texttt{src/m7\_main\_grid.py} (L1 and L2 logistic regression, decision tree, gradient boosting, random forest, MLP) on two feature sets; results in Section 4. \\
+Documented, readable code & One script per step (\texttt{src/m0\_env.py} to \texttt{src/m14\_package.py}), shared helpers in \texttt{src/common/}, a log of every decision in \texttt{PROGRESS.md}. \\
+Validation & Leave-one-session-out evaluation (no speaker in both train and test), tuning on a separate validation session, bootstrap confidence intervals, shuffled-label, majority and speaker-ID sanity checks, and 12 automated tests (\texttt{tests/}); see Sections 2 and 3. \\
+Summary of strategy, data and findings & This document: strategy and data above and in Sections 2 and 3, findings in the Summary and from Section 4 onward. \\
+Extra 1: algorithms not used in earlier projects & WavLM learned speech representation and a neural network (MLP). \\
+Extra 2: hard-to-access, hard-to-parse data & Licensed audio corpus; labels in several formats; rater votes rebuilt exactly (match rate 1.000); overlapping speech between speakers audited from transcripts and stereo audio. \\
+Extra 3: different algorithms compared & Six algorithms on two feature sets (Table 3). \\
+Extra 4: testing beyond standard parameters & Complexity-budget sweeps for L1 and trees (Section 4.2), soft versus hard labels (Section 4.3), five overlap and normalisation variants and improvised versus scripted (Section 4.4). \\
+Submission contents & Code (\texttt{src/}, \texttt{tests/}), data and features (\texttt{data/}, \texttt{features/}; the licensed audio is not included), results with validation outputs and test-set predictions (\texttt{results/}), write-ups (\texttt{writeup/}); \texttt{README.md} explains how to rerun everything. \\
 \end{longtable}
 
 \section{Question and hypotheses}\label{question-and-hypotheses}
@@ -501,7 +529,7 @@ Generated by \texttt{src/m11\_interpret.py} from \texttt{results/m7/hparams/l1lr
   \textbf{ang}: higher loudness - mean falling slope (+0.40, 5/5 folds); higher loudness - mean rising slope (+0.14, 4/5 folds); higher spectral flux {[}voiced{]} - average (+0.11, 3/5 folds)
 \end{itemize}
 
-\section{Stable features (selected in \textgreater= 3 of 5 folds)}\label{stable-features-selected-in-3-of-5-folds}
+\subsection{Stable features (selected in \textgreater= 3 of 5 folds)}\label{stable-features-selected-in-3-of-5-folds}
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
@@ -538,7 +566,7 @@ voiced segments per second & 3 & 0.0 & 0.0 & -0.04 & 0.0 \\
 formant F3 amplitude - average & 3 & 0.0 & 0.0 & -0.04 & 0.0 \\
 \end{longtable}
 
-\section{Tree (fold 1, 4 leaves)}\label{tree-fold-1-4-leaves}
+\subsection{Tree (fold 1, 4 leaves)}\label{tree-fold-1-4-leaves}
 
 Top features by impurity importance: spectral flux {[}voiced{]} - average (0.571), loudness - average (0.333), loudness - mean rising slope (0.097), pitch (F0) - average (0.0), pitch (F0) - 80th percentile (0.0). Different folds' trees use different features (mean Jaccard 0.16).
 
