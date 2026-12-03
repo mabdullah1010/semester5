@@ -98,31 +98,10 @@ WHERE EVERYTHING IS (Matches the assignment's "Submit" list)
 
 
 
-4. Write-ups
-
-   Location:
-
-   - writeup/report.html (open in any browser, easiest)
-
-   - writeup/report.md (same text)
-
-   - writeup/short_report_latex/main.tex (LaTeX source)
-
-   - writeup/full_report_latex/main.tex (LaTeX source)
-
-   - writeup/tables/ (CSV tables)
+4. Write-up PDF
 
 
 
-5. Working log
-
-   Location: PROGRESS.md (every decision and result in order),
-
-   IEMOCAP_PROJECT_PLAN.md (the plan it followed)
-
-
-
-* Figures are in figures/.
 
 
 
@@ -262,7 +241,7 @@ every audio policy used (features/, about 680 MB), and the test-set predictions
 
       python src/m11_interpret.py     # what the L1 model and the tree learned      -> results/m11/
 
-      python src/m12_report.py        # report + tables + final verification        -> report/report.md, results/m12/verification.json
+      python src/m12_report.py        # report + tables + final verification        -> results/m12/verification.json
 
 
 
@@ -405,7 +384,3 @@ NOTES
   src/m13_latex.py built the LaTeX sources. They are only needed to repeat
 
   that packaging.
-
-- LaTeX sources are included but not compiled to PDF; writeup/report.html has
-
-  the same content.
