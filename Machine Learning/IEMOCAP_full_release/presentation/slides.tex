@@ -1,0 +1,239 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\definecolor{blue}{RGB}{52,101,164}
+\definecolor{orange}{RGB}{220,120,60}
+\setbeamercolor{title}{fg=blue}
+\setbeamercolor{frametitle}{fg=blue}
+\setbeamercolor{itemize item}{fg=blue}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\newcommand{\hl}[1]{\textcolor{orange}{\textbf{#1}}}
+\title{The Cost of Interpretability\\in Speech Emotion Recognition}
+\subtitle{How much accuracy do we lose when a person can read the model?}
+\author{Muhammad Abdullah}
+\institute{COM 307 Machine Learning/Data Mining -- Final Project}
+\date{Fall 2026}
+
+\begin{document}
+
+\begin{frame}[plain]\titlepage\end{frame}
+
+% 1
+\begin{frame}{Why I picked this project}
+\begin{itemize}\setlength\itemsep{8pt}
+  \item Last summer (Augsburg, Germany) I built a model to detect \textbf{depression} from interview audio.
+  \item I used a simple model with \textbf{named} features (e.g.\ pauses, voice shake).
+  \item It beat the previous best published result, \textbf{and} clinicians could understand it.
+  \item A giant ``black box'' might score higher, but doctors would not trust it.
+  \item[$\Rightarrow$] \hl{Question: how much accuracy do we give up to keep a model readable?}
+\end{itemize}
+\end{frame}
+
+% 2
+\begin{frame}{The question}
+\begin{block}{Main question}
+When a computer guesses emotion from a voice, how much worse is a model a human can \textbf{read} than a \textbf{black box}?
+\end{block}
+\vspace{4pt}
+Four things I tested:
+\begin{enumerate}\setlength\itemsep{4pt}
+  \item Do black boxes win? 
+  \item Is the gap caused by the \textbf{features} or by the \textbf{model}?
+  \item Does the gap shrink if we teach the model that humans disagree (``soft labels'')?
+  \item Is the gap different on clips where everyone agrees?
+\end{enumerate}
+\end{frame}
+
+% 3
+\begin{frame}{The data: IEMOCAP}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{itemize}\setlength\itemsep{6pt}
+  \item Made by USC: \textbf{10 actors}, 5 sessions, about 12 hours of acted conversations.
+  \item Cut into \textbf{10,039 short clips}.
+  \item 3 outside people listened to each clip and picked an emotion.
+  \item I predict 4 emotions: \textbf{neutral, happy, sad, angry}.
+  \item Why it matters: call centers, health apps, human--computer interaction.
+\end{itemize}
+\end{column}
+\begin{column}{0.4\textwidth}
+\begin{block}{Hard to get}
+Licensed. Needed a request form and an email to the lab. About a week to get access. 38\,GB.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 4
+\begin{frame}{The data was messy (one of my ``extras'')}
+\begin{itemize}\setlength\itemsep{6pt}
+  \item Labels were spread over several file formats, with 84,000 junk files.
+  \item I rebuilt the official labels from the raw votes: \hl{100\% match}.
+  \item \textbf{Overlapping speech:} the other actor talks over the clip in 88\% of clips.
+  \item My fix: cut out the overlapping parts, keep the longest clean piece (at least 1 second).
+  \item Result: \textbf{3,958 clips} to work with (neutral 1163, happy 1062, sad 962, angry 771).
+\end{itemize}
+\vspace{-2pt}
+\centering\includegraphics[width=0.55\textwidth]{figures/m3_overlap_hist.png}
+\end{frame}
+
+% 5
+\begin{frame}{Even humans disagree}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\includegraphics[width=\textwidth]{figures/m4_agreement_by_class.png}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{itemize}\setlength\itemsep{6pt}
+  \item Agreement is high for \textbf{happy}, lower for \textbf{neutral}.
+  \item Predicting one rater from the other two scores only \textbf{0.657}.
+  \item I use this as an approximate ``human level''.
+  \item Idea: a single label hides this disagreement. So I also train on \textbf{soft labels} (the vote split, e.g.\ 2 votes sad, 1 neutral).
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 6
+\begin{frame}{How I measured success}
+\begin{itemize}\setlength\itemsep{8pt}
+  \item \textbf{Score = UAR}: the average of the recall for each emotion. Guessing gives \textbf{0.25}. It is fair even though some emotions are rarer.
+  \item \textbf{Test on new people:} train on 4 sessions, test on the 5th, repeat 5 times. The model never hears the same speaker in training and test.
+  \item Settings were tuned only on a separate validation session, \textbf{never on the test session}.
+  \item Error bars come from bootstrapping (resampling the test clips 2,000 times).
+\end{itemize}
+\end{frame}
+
+% 7
+\begin{frame}{Two kinds of features (what the model looks at)}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{eGeMAPS: named}
+88 measurements with names a person understands: loudness, pitch, voice shake, speaking pace.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{WavLM: learned}
+A big pretrained neural network turns the audio into 768 numbers. Powerful, but the numbers have \textbf{no names}.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 8
+\begin{frame}{Two kinds of models}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Readable (small on purpose)}
+\begin{itemize}
+  \item Logistic regression using \textbf{at most 20 features}
+  \item Decision tree with \textbf{at most 16 leaves}
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Black box}
+\begin{itemize}
+  \item Neural network (MLP)
+  \item Gradient boosting
+  \item Random forest
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\vspace{6pt}
+Plus a reference: logistic regression with no limit. \textbf{Six algorithms, two feature types.} The size limit was fixed \textbf{before} I saw any results.
+\end{frame}
+
+% 9
+\begin{frame}{Main result}
+\centering\includegraphics[width=0.95\textwidth]{figures/m7_grid.png}
+\begin{itemize}\setlength\itemsep{3pt}
+  \item Named features: readable \textbf{0.500} vs.\ black box \textbf{0.564} (cost $\approx$ 6 points).
+  \item Learned features: small model \textbf{0.472} vs.\ MLP \textbf{0.679}. The MLP beats the human level (0.657).
+  \item \hl{Black boxes win. The gap is real: its confidence interval stays above zero.}
+\end{itemize}
+\end{frame}
+
+% 10
+\begin{frame}{Is the cost fixed? No, it depends on model size}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\includegraphics[width=\textwidth]{figures/m8_price_curve_lr.png}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{itemize}\setlength\itemsep{6pt}
+  \item I allowed the readable model more and more features.
+  \item At about \textbf{21 features} it is within 3 points of the best black box on the same features.
+  \item Not the model type, but \textbf{its size} sets the cost: unlimited linear on WavLM gets \textbf{0.668}, almost the MLP.
+  \item The tuned 20-feature model used only 11 features. A fixed-penalty version cuts the gap from 0.064 to \textbf{0.039}. I report both.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 11
+\begin{frame}{Do soft labels close the gap?}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\includegraphics[width=\textwidth]{figures/m9_gap_hard_vs_soft.png}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{itemize}\setlength\itemsep{6pt}
+  \item \textbf{No consistent effect.} Helps slightly on eGeMAPS (+0.016), hurts on WavLM ($-$0.019).
+  \item Soft labels do make predicted probabilities match the raters better.
+  \item The gap is \textbf{bigger}, not smaller, on clips where all raters agree. So the black box is not just fitting label noise.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 12
+\begin{frame}{What the readable model actually learned}
+\begin{itemize}\setlength\itemsep{8pt}
+  \item \textbf{Angry:} loudness that rises and falls sharply.
+  \item \textbf{Sad:} lower overall volume, more irregular silent stretches, lower low-frequency energy.
+  \item \textbf{Neutral and happy:} no strong features. The model separates them mostly by default.
+  \item Only 4 of 24 chosen features appeared in every fold, so the exact list is unstable.
+  \item These are patterns in \textbf{acted} speech, not proof of cause.
+\end{itemize}
+\end{frame}
+
+% 12b
+\begin{frame}{How I checked I did not fool myself}
+\begin{itemize}\setlength\itemsep{6pt}
+  \item \textbf{Shuffled labels} give 0.25, as expected. A majority guess gives exactly 0.25.
+  \item \textbf{No speaker in both train and test.} Per-speaker scaling is learned from training data only, checked by automatic tests (12 pass).
+  \item Re-running feature extraction on 20 random clips gave identical numbers.
+  \item Changing how I handle overlap (4 other versions), or removing speaker scaling, \textbf{did not flip any conclusion}.
+  \item Improvised vs.\ scripted dialogs: same gap.
+\end{itemize}
+\end{frame}
+
+% 13
+\begin{frame}{Project ``extras''}
+\begin{enumerate}\setlength\itemsep{6pt}
+  \item \textbf{New algorithms:} WavLM representations and a neural network.
+  \item \textbf{Hard data:} licensed corpus, messy labels, overlapping speech.
+  \item \textbf{Algorithm comparison:} 6 models $\times$ 2 feature sets.
+  \item \textbf{Beyond default settings:} size limits, soft vs.\ hard labels, overlap handling, normalization, scripted vs.\ improvised.
+\end{enumerate}
+\end{frame}
+
+% 14
+\begin{frame}{Takeaways}
+\begin{itemize}\setlength\itemsep{8pt}
+  \item Black boxes \hl{do} beat readable models: \textbf{+0.06} on named features, \textbf{+0.2} on learned features.
+  \item The cost \hl{depends on model size}: a few more features closes much of the gap.
+  \item Soft labels and label noise do \textbf{not} explain it.
+  \item If trust matters, a readable model on named features is a reasonable trade. If accuracy matters most, use learned features with a dense model.
+  \item \textbf{Limits:} acted speech, 10 speakers, one dataset.
+\end{itemize}
+\vspace{8pt}\centering\Large Thank you. Questions?
+\end{frame}
+
+\end{document}

@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\titleformat{\subsection}{\large\bfseries\color{blue!60!black}}{}{0em}{}
+\setlength{\parindent}{0pt}
+\linespread{1.2}
+\title{Presentation Script\\\large The Cost of Interpretability in Speech Emotion Recognition}
+\author{Muhammad Abdullah}
+\date{Target: 10--12 minutes, 15 slides}
+\begin{document}
+\maketitle
+Speak slowly and plainly. Times are cumulative targets. Text in \textit{italics} is a cue, not something to read.
+
+\subsection*{Slide 1: Title (0:00 -- 0:20)}
+Hi everyone. My project is called ``The Cost of Interpretability in Speech Emotion Recognition.'' In plain words: when a computer guesses emotion from a voice, how much accuracy do we lose if we make the model simple enough for a person to read?
+
+\subsection*{Slide 2: Why I picked this (0:20 -- 1:10)}
+This comes from my summer internship in Augsburg, Germany. I built a model to detect depression from interview audio. I used a simple model with named features, like how long someone pauses and how much their voice shakes. It beat the best published result, and doctors could understand every part of it.
+
+A huge black-box model might have scored a little higher, but a doctor will not trust a number if nobody can explain it. That made me ask: how much accuracy do we actually give up for readability? Depression data is private, so I tested this question on emotion in speech.
+
+\subsection*{Slide 3: The question (1:10 -- 1:50)}
+My main question: how much worse is a readable model than a black box?
+
+I tested four things. One: do black boxes win? Two: is the gap caused by the features or by the model? Three: if I teach the model that humans disagree, using what I call soft labels, does the gap shrink? Four: does the gap change on clips where everyone agrees?
+
+\subsection*{Slide 4: The data (1:50 -- 2:50)}
+The data is IEMOCAP, from the University of Southern California. Ten actors performed conversations, about 12 hours in total, cut into about 10,000 short clips. Three outside people listened to each clip and chose an emotion.
+
+I predict four emotions: neutral, happy, sad and angry. It matters because emotion detection is used in call centers, health apps and human-computer interaction, and in those places you need to be able to trust the prediction.
+
+It was hard to get. It is licensed, so I filled out a form and emailed the lab, and it took about a week. It is 38 gigabytes.
+
+\subsection*{Slide 5: The data was messy (2:50 -- 3:40)}
+The data was also hard to work with. Labels are spread across several file formats, and there are 84,000 junk files. I rebuilt the official labels from the raw votes and matched them 100 percent.
+
+The biggest problem is overlapping speech: in 88 percent of clips the other actor is talking at the same time. My fix was to cut out the overlapping parts and keep the longest clean piece. That leaves 3,958 clips, with a fairly even mix of the four emotions. \textit{(Point at the histogram: most overlap is at the start or end of a clip.)}
+
+\subsection*{Slide 6: Even humans disagree (3:40 -- 4:30)}
+This chart shows how much the three raters agree. They agree a lot on happy and much less on neutral.
+
+If I predict one rater's answer from the other two, I only get 0.657. I use that as a rough ``human level.'' It matters because one hard label hides the disagreement. So I also trained models on soft labels, which keep the vote split. For example, two votes for sad and one for neutral.
+
+\subsection*{Slide 7: How I measured (4:30 -- 5:15)}
+My score is called UAR. It is the average of the recall for each emotion, so rare emotions count as much as common ones. Random guessing scores 0.25.
+
+To be fair, I test on people the model has never heard. I train on four sessions and test on the fifth, five times. I tuned settings only on a separate validation session, never on the test one. The error bars come from resampling the test clips 2,000 times.
+
+\subsection*{Slide 8: Two kinds of features (5:15 -- 5:55)}
+Features are what the model looks at. I used two kinds.
+
+First, eGeMAPS: 88 measurements with names a person understands, like loudness, pitch and voice shake.
+
+Second, WavLM: a large pretrained neural network turns the audio into 768 numbers. It is powerful, but the numbers have no names, so nobody can read them.
+
+\subsection*{Slide 9: Two kinds of models (5:55 -- 6:40)}
+For models, the readable group is a logistic regression allowed at most 20 features, and a decision tree allowed at most 16 leaves. The black boxes are a neural network, gradient boosting and a random forest. I also added a logistic regression with no limit as a reference.
+
+That is six algorithms and two feature types. I set the size limit before I saw any results, so I could not pick it to make the answer look good.
+
+\subsection*{Slide 10: Main result (6:40 -- 8:00)}
+\textit{(Point at the left chart.)} With named features, the readable model scores 0.500 and the best black box 0.564. The cost of readability is about 6 points.
+
+With the learned features, a small model scores 0.472 and the neural network 0.679, which is above my rough human level. I should say clearly that a small model on WavLM is small but not readable, because the numbers have no names. Only the named-feature result is readable in the true sense.
+
+So black boxes win. The confidence interval for the gap stays above zero.
+
+\subsection*{Slide 11: Is the cost fixed? (8:00 -- 9:00)}
+No. Here I let the readable model use more and more features. At about 21 features it gets within 3 points of the best black box on the same features.
+
+Another sign: a logistic regression with no limit on WavLM gets 0.668, nearly the neural network. So the cost comes mostly from how small we force the model to be, not from it being linear.
+
+One honest note: my tuned 20-feature model only used about 11 features. A version that uses the full budget cuts the gap from 0.064 to 0.039. I report both.
+
+\subsection*{Slide 12: Soft labels (9:00 -- 9:50)}
+Do soft labels close the gap? Not consistently. They help a little on named features and hurt a little on WavLM. They do make predicted probabilities match the raters better, but not the final accuracy.
+
+Also, the gap is bigger, not smaller, on clips where all raters agree. If the black box were winning by memorizing noisy labels, the gap should shrink there. It does not.
+
+\subsection*{Slide 13: What the readable model learned (9:50 -- 10:30)}
+The readable model gives sensible answers. Angry means loudness that rises and falls sharply. Sad means lower volume and uneven silent stretches. For neutral and happy it finds no strong feature, so it mostly guesses between them. The exact feature list changes between folds, and this is acted speech, so these are patterns, not proof of cause.
+
+\subsection*{Slide 14: Checks and extras (10:30 -- 11:15)}
+To avoid fooling myself: shuffled labels give 0.25, as they should. No speaker appears in both train and test. Automatic tests pass, and re-extracting features gives identical numbers. Changing how I handle overlap, or removing speaker scaling, did not flip any conclusion.
+
+For the extras, I used new algorithms (WavLM and a neural network), hard-to-access data, a six-model comparison, and tests well beyond default settings.
+
+\subsection*{Slide 15: Takeaways (11:15 -- 12:00)}
+To wrap up. Black boxes do beat readable models: about 6 points on named features and 20 on learned ones. The cost depends on model size, and a few more features close much of the gap. Soft labels and label noise do not explain it.
+
+If trust matters, a readable model on named features is a reasonable trade. If accuracy matters most, use learned features with a dense model. The limits are that this is acted speech, 10 speakers and one dataset.
+
+Thank you. I'm happy to take questions.
+
+\subsection*{Likely questions (short answers)}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Why UAR, not accuracy?} Emotions are not equally common. UAR counts each emotion equally.
+\item \textbf{Why test on a whole session?} So the same speaker is never in train and test. Otherwise the model could learn voices, not emotions.
+\item \textbf{Is WavLM ``interpretable''?} No. The small model on it is small, but its inputs have no names.
+\item \textbf{Why drop the overlap hypothesis?} The clean-only clips were too few and had a different emotion mix, so I could not isolate an effect.
+\item \textbf{Is 0.679 above human level a bug?} I checked for leaks (shuffled labels, speaker split, identical re-extraction). The human level is also only a rough, optimistic estimate.
+\item \textbf{What would you do next?} Add text, test on natural (not acted) speech, and run more datasets.
+\end{itemize}
+\subsection*{Timing tips}
+\begin{itemize}[leftmargin=*]
+\item If running long: shorten slides 5, 13 and 14 (skip the details, say one sentence each).
+\item If running short: spend more time on slide 10 and 11, they are the core.
+\end{itemize}
+\end{document}
