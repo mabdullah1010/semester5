@@ -79,20 +79,58 @@ Licensed. Needed a request form and an email to the lab. About a week to get acc
 \end{itemize}
 \vspace{-2pt}
 \centering\includegraphics[width=0.55\textwidth]{figures/m3_overlap_hist.png}
+\\{\small Before filtering: the 4,863 overlapped clips out of 5,531. The spike at 1.0 is clips overlapped almost entirely; these are mostly dropped.}
 \end{frame}
 
 % 5
 \begin{frame}{Even humans disagree}
 \begin{columns}[T]
+\begin{column}{0.54\textwidth}
+\includegraphics[width=\textwidth]{figures/agreement_simple.png}
+\end{column}
+\begin{column}{0.43\textwidth}
+\textbf{How to read this chart}
+\begin{itemize}\setlength\itemsep{4pt}
+  \item Each clip was heard by \textbf{3 people}.
+  \item Each bar: how well they agree on that emotion.
+  \item \textbf{1} = always agree. \textbf{0} = no better than random guessing.
+\end{itemize}
+\textbf{What it shows}
+\begin{itemize}\setlength\itemsep{4pt}
+  \item \hl{Happy} is clear (0.73).
+  \item \hl{Neutral} is the least clear (0.41): is it ``neutral'' or just calm?
+  \item So the ``right answer'' is partly opinion.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 5b
+\begin{frame}{Soft labels and a ``human level''}
+\begin{columns}[T]
 \begin{column}{0.5\textwidth}
-\includegraphics[width=\textwidth]{figures/m4_agreement_by_class.png}
+\textbf{Soft label = keep the vote split}
+\vspace{4pt}
+
+\begin{center}
+\begin{tabular}{lc}
+Rater 1 & Sad \\
+Rater 2 & Sad \\
+Rater 3 & Neutral \\ \hline
+\textbf{Hard label} & \textbf{Sad} (100\%) \\
+\textbf{Soft label} & Sad 67\%, Neutral 33\% \\
+\end{tabular}
+\end{center}
+\vspace{4pt}
+The hard label throws away the doubt. The soft label keeps it, so I trained models both ways.
 \end{column}
 \begin{column}{0.47\textwidth}
-\begin{itemize}\setlength\itemsep{6pt}
-  \item Agreement is high for \textbf{happy}, lower for \textbf{neutral}.
-  \item Predicting one rater from the other two scores only \textbf{0.657}.
-  \item I use this as an approximate ``human level''.
-  \item Idea: a single label hides this disagreement. So I also train on \textbf{soft labels} (the vote split, e.g.\ 2 votes sad, 1 neutral).
+\textbf{Human level = a yardstick}
+\begin{itemize}\setlength\itemsep{5pt}
+  \item Take two raters who agree. Can they predict what the third says?
+  \item They are right about \textbf{2 times out of 3} (score 0.657, same UAR measure as my models).
+  \item I use it as a rough ``human level'' to compare my models against.
+  \item Rough, not exact: I skip clips where the two disagree.
 \end{itemize}
 \end{column}
 \end{columns}
@@ -205,13 +243,16 @@ Plus a reference: logistic regression with no limit. \textbf{Six algorithms, two
 
 % 12b
 \begin{frame}{How I checked I did not fool myself}
-\begin{itemize}\setlength\itemsep{6pt}
-  \item \textbf{Shuffled labels} give 0.25, as expected. A majority guess gives exactly 0.25.
-  \item \textbf{No speaker in both train and test.} Per-speaker scaling is learned from training data only, checked by automatic tests (12 pass).
-  \item Re-running feature extraction on 20 random clips gave identical numbers.
-  \item Changing how I handle overlap (4 other versions), or removing speaker scaling, \textbf{did not flip any conclusion}.
-  \item Improvised vs.\ scripted dialogs: same gap.
-\end{itemize}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{p{0.27\textwidth}p{0.36\textwidth}p{0.27\textwidth}}
+\textbf{Worry} & \textbf{Test} & \textbf{Result} \\ \hline
+Model is lucky or the code leaks answers & Shuffle the labels and retrain & Score drops to \textbf{0.25} (pure chance) \\
+It learns \emph{who} is speaking & Train and test on different people; scale each speaker's voice & Speaker-ID guess falls from \textbf{82\% to 6\%} (chance 10\%) \\
+Test data sneaks into training & Automatic tests (12) + re-extract features for 20 random clips & All pass; numbers \textbf{identical} \\
+Same clip appears twice & Compared 299 look-alike pairs & \textbf{None} were duplicates \\
+My overlap fix drives the result & Redo with 4 other settings & \textbf{No conclusion flips} \\
+\end{tabular}
 \end{frame}
 
 % 13

@@ -10,7 +10,7 @@
 \linespread{1.2}
 \title{Presentation Script\\\large The Cost of Interpretability in Speech Emotion Recognition}
 \author{Muhammad Abdullah}
-\date{Target: 10--12 minutes, 15 slides}
+\date{Target: 10--12 minutes, 17 slides}
 \begin{document}
 \maketitle
 Speak slowly and plainly. Times are cumulative targets. Text in \textit{italics} is a cue, not something to read.
@@ -35,61 +35,85 @@ I predict four emotions: neutral, happy, sad and angry. It matters because emoti
 
 It was hard to get. It is licensed, so I filled out a form and emailed the lab, and it took about a week. It is 38 gigabytes.
 
-\subsection*{Slide 5: The data was messy (2:50 -- 3:40)}
+\subsection*{Slide 5: The data was messy (2:50 -- 3:20)}
 The data was also hard to work with. Labels are spread across several file formats, and there are 84,000 junk files. I rebuilt the official labels from the raw votes and matched them 100 percent.
 
-The biggest problem is overlapping speech: in 88 percent of clips the other actor is talking at the same time. My fix was to cut out the overlapping parts and keep the longest clean piece. That leaves 3,958 clips, with a fairly even mix of the four emotions. \textit{(Point at the histogram: most overlap is at the start or end of a clip.)}
+The biggest problem is overlapping speech: in 88 percent of clips the other actor is talking at the same time. My fix was to cut out the overlapping parts and keep the longest clean piece. That leaves 3,958 clips, with a fairly even mix of the four emotions. \textit{(Point at the histogram. This is before filtering: the spike at 1.0 is clips overlapped almost entirely, which mostly get dropped. Most other overlap sits at the start or end of a clip.)}
 
-\subsection*{Slide 6: Even humans disagree (3:40 -- 4:30)}
-This chart shows how much the three raters agree. They agree a lot on happy and much less on neutral.
+\subsection*{Slide 6: Even humans disagree (3:20 -- 4:20)}
+Before any model, I wanted to know: is there even a single right answer? Each clip was heard by three people, and this chart shows how much those three agree.
 
-If I predict one rater's answer from the other two, I only get 0.657. I use that as a rough ``human level.'' It matters because one hard label hides the disagreement. So I also trained models on soft labels, which keep the vote split. For example, two votes for sad and one for neutral.
+\textit{(Point at the y-axis.)} The score goes from 0 to 1. One means the three raters always agree. Zero means they agree no more than if they were guessing randomly.
 
-\subsection*{Slide 7: How I measured (4:30 -- 5:15)}
+\textit{(Point at the bars.)} Happy is the clearest, at 0.73. Sad and angry are around 0.63. Neutral is the lowest, at 0.41. That makes sense: people disagree on whether a calm voice is ``neutral'' or something else, like a little sad or a little happy.
+
+So the main point of this slide: the ``right answer'' is partly opinion. Even people only partly agree, so I should not expect a computer to be perfect.
+
+\textit{(Say if asked: the score is Krippendorff's alpha, computed for each emotion as ``is it this emotion or not''.)}
+
+\subsection*{Slide 7: Soft labels and a ``human level'' (4:20 -- 4:55)}
+This disagreement gives me two ideas. First, soft labels. Look at the example on the left: two raters say sad and one says neutral. The normal way, a hard label, says ``sad, 100 percent'' and throws away the doubt. A soft label keeps it: 67 percent sad, 33 percent neutral. I trained models both ways to see if keeping the doubt helps.
+
+Second, a human level. Take two raters who agree and see whether they can predict the third rater's answer. They are right about two times out of three, a UAR score of 0.657, the same measure I use for my models. I use that as a rough yardstick for my models. It is only rough, because I skip clips where the first two disagree.
+
+\subsection*{Slide 8: How I measured (4:55 -- 5:35)}
 My score is called UAR. It is the average of the recall for each emotion, so rare emotions count as much as common ones. Random guessing scores 0.25.
 
 To be fair, I test on people the model has never heard. I train on four sessions and test on the fifth, five times. I tuned settings only on a separate validation session, never on the test one. The error bars come from resampling the test clips 2,000 times.
 
-\subsection*{Slide 8: Two kinds of features (5:15 -- 5:55)}
+\subsection*{Slide 9: Two kinds of features (5:35 -- 6:10)}
 Features are what the model looks at. I used two kinds.
 
 First, eGeMAPS: 88 measurements with names a person understands, like loudness, pitch and voice shake.
 
 Second, WavLM: a large pretrained neural network turns the audio into 768 numbers. It is powerful, but the numbers have no names, so nobody can read them.
 
-\subsection*{Slide 9: Two kinds of models (5:55 -- 6:40)}
+\subsection*{Slide 10: Two kinds of models (6:10 -- 6:50)}
 For models, the readable group is a logistic regression allowed at most 20 features, and a decision tree allowed at most 16 leaves. The black boxes are a neural network, gradient boosting and a random forest. I also added a logistic regression with no limit as a reference.
 
 That is six algorithms and two feature types. I set the size limit before I saw any results, so I could not pick it to make the answer look good.
 
-\subsection*{Slide 10: Main result (6:40 -- 8:00)}
+\subsection*{Slide 11: Main result (6:50 -- 8:00)}
 \textit{(Point at the left chart.)} With named features, the readable model scores 0.500 and the best black box 0.564. The cost of readability is about 6 points.
 
 With the learned features, a small model scores 0.472 and the neural network 0.679, which is above my rough human level. I should say clearly that a small model on WavLM is small but not readable, because the numbers have no names. Only the named-feature result is readable in the true sense.
 
 So black boxes win. The confidence interval for the gap stays above zero.
 
-\subsection*{Slide 11: Is the cost fixed? (8:00 -- 9:00)}
+\subsection*{Slide 12: Is the cost fixed? (8:00 -- 8:55)}
 No. Here I let the readable model use more and more features. At about 21 features it gets within 3 points of the best black box on the same features.
 
 Another sign: a logistic regression with no limit on WavLM gets 0.668, nearly the neural network. So the cost comes mostly from how small we force the model to be, not from it being linear.
 
 One honest note: my tuned 20-feature model only used about 11 features. A version that uses the full budget cuts the gap from 0.064 to 0.039. I report both.
 
-\subsection*{Slide 12: Soft labels (9:00 -- 9:50)}
+\subsection*{Slide 13: Soft label results (8:55 -- 9:40)}
 Do soft labels close the gap? Not consistently. They help a little on named features and hurt a little on WavLM. They do make predicted probabilities match the raters better, but not the final accuracy.
 
 Also, the gap is bigger, not smaller, on clips where all raters agree. If the black box were winning by memorizing noisy labels, the gap should shrink there. It does not.
 
-\subsection*{Slide 13: What the readable model learned (9:50 -- 10:30)}
+\subsection*{Slide 14: What the readable model learned (9:40 -- 10:15)}
 The readable model gives sensible answers. Angry means loudness that rises and falls sharply. Sad means lower volume and uneven silent stretches. For neutral and happy it finds no strong feature, so it mostly guesses between them. The exact feature list changes between folds, and this is acted speech, so these are patterns, not proof of cause.
 
-\subsection*{Slide 14: Checks and extras (10:30 -- 11:15)}
-To avoid fooling myself: shuffled labels give 0.25, as they should. No speaker appears in both train and test. Automatic tests pass, and re-extracting features gives identical numbers. Changing how I handle overlap, or removing speaker scaling, did not flip any conclusion.
+\subsection*{Slide 15: How I checked I did not fool myself (10:15 -- 11:05)}
+A result like 0.68 is only worth something if I can trust it. It is easy to fool yourself in machine learning, so I tried to break my own result in five ways. \textit{(Point at the table, one row at a time. Say the worry, then the result.)}
 
-For the extras, I used new algorithms (WavLM and a neural network), hard-to-access data, a six-model comparison, and tests well beyond default settings.
+\textbf{One. What if the model is just lucky, or my code leaks the answers?} I shuffled the labels, so the answers are random, and retrained. A fair setup should then score at chance, 0.25. It did: about 0.25 every time. Guessing the most common class also gives exactly 0.25.
 
-\subsection*{Slide 15: Takeaways (11:15 -- 12:00)}
+\textbf{Two. What if it learns who is speaking, not the emotion?} This is a common trap with only 10 actors. I always test on speakers the model never trained on. I also scale each speaker's voice to their own average. To check it worked, I trained a model to guess the speaker from the features. Before scaling, it was right 82 percent of the time. After scaling, 6 percent, below the 10 percent you get from guessing among 10 people.
+
+\textbf{Three. What if test data sneaks into training?} I wrote 12 automatic tests, for example that no speaker is in both train and test, and that the preprocessing never sees test rows. All pass. I also re-extracted features for 20 random clips, and the numbers were identical.
+
+\textbf{Four. What if the same clip appears twice?} I compared 299 look-alike pairs by waveform, and none were duplicates.
+
+\textbf{Five. What if my overlap fix is driving the result?} I redid the experiment with four other settings: no trimming, two other trim paddings, and no speaker scaling. The black box won every time, so no conclusion flipped.
+
+So I found no sign of leakage. This does not prove there is none, but it makes a lucky or broken result unlikely.
+
+\subsection*{Slide 16: Project extras (11:05 -- 11:30)}
+For the course extras, I did four things. I used new algorithms: WavLM and a neural network. I used hard-to-get data. I compared six models on two feature types. And I tested far beyond default settings: size limits, soft versus hard labels, overlap handling, speaker scaling, and scripted versus improvised speech.
+
+\subsection*{Slide 17: Takeaways (11:30 -- 12:10)}
 To wrap up. Black boxes do beat readable models: about 6 points on named features and 20 on learned ones. The cost depends on model size, and a few more features close much of the gap. Soft labels and label noise do not explain it.
 
 If trust matters, a readable model on named features is a reasonable trade. If accuracy matters most, use learned features with a dense model. The limits are that this is acted speech, 10 speakers and one dataset.
@@ -107,7 +131,7 @@ Thank you. I'm happy to take questions.
 \end{itemize}
 \subsection*{Timing tips}
 \begin{itemize}[leftmargin=*]
-\item If running long: shorten slides 5, 13 and 14 (skip the details, say one sentence each).
-\item If running short: spend more time on slide 10 and 11, they are the core.
+\item If running long: shorten slides 5, 14 and 16 (skip the details, say one sentence each).
+\item If running short: spend more time on slides 11 and 12, they are the core.
 \end{itemize}
 \end{document}
